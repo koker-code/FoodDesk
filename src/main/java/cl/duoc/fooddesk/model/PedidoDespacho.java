@@ -1,6 +1,8 @@
 
 package cl.duoc.fooddesk.model;
 
+import java.time.LocalDateTime;
+
 public class PedidoDespacho extends Pedido implements Calculable {
 
     private String direccion;
@@ -8,6 +10,13 @@ public class PedidoDespacho extends Pedido implements Calculable {
 
     public PedidoDespacho(Cliente cliente, String direccion, double distanciaKm) {
         super(cliente);
+        this.setDireccion(direccion);
+        this.setDistanciaKm(distanciaKm);
+    }
+
+    public PedidoDespacho(String codigo, LocalDateTime fechaRegistro, Cliente cliente,
+                          String direccion, double distanciaKm) {
+        super(codigo, fechaRegistro, cliente);
         this.setDireccion(direccion);
         this.setDistanciaKm(distanciaKm);
     }

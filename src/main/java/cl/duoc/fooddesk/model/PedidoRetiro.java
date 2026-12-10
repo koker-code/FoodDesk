@@ -1,4 +1,3 @@
-
 package cl.duoc.fooddesk.model;
 
 import java.time.LocalDateTime;
@@ -10,6 +9,13 @@ public class PedidoRetiro extends Pedido implements Calculable {
 
     public PedidoRetiro(Cliente cliente, LocalDateTime horaRetiro, String nombrePersonaRetira) {
         super(cliente);
+        this.setHoraRetiro(horaRetiro);
+        this.setNombrePersonaRetira(nombrePersonaRetira);
+    }
+
+    public PedidoRetiro(String codigo, LocalDateTime fechaRegistro, Cliente cliente,
+                        LocalDateTime horaRetiro, String nombrePersonaRetira) {
+        super(codigo, fechaRegistro, cliente);
         this.setHoraRetiro(horaRetiro);
         this.setNombrePersonaRetira(nombrePersonaRetira);
     }
@@ -37,7 +43,6 @@ public class PedidoRetiro extends Pedido implements Calculable {
             throw new IllegalArgumentException("El nombre de quien retira no puede estar vacio.");
         }
     }
-
     @Override
     public double calcularTotal() {
         double subtotal = 0;
