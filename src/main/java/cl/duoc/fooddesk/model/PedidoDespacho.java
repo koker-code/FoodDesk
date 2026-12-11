@@ -1,4 +1,3 @@
-
 package cl.duoc.fooddesk.model;
 
 import java.time.LocalDateTime;
