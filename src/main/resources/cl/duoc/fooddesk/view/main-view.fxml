@@ -32,7 +32,6 @@
 
     <HBox spacing="16" VBox.vgrow="ALWAYS">
 
-
         <ScrollPane prefWidth="340"
                     minWidth="340"
                     fitToWidth="true"
@@ -119,7 +118,6 @@
                                    GridPane.rowIndex="1"
                                    GridPane.columnIndex="1"/>
                     </GridPane>
-
 
                     <Separator/>
 
@@ -232,6 +230,9 @@
                     <TableColumn fx:id="colPrecio"
                                  text="Precio"
                                  prefWidth="100"/>
+                    <TableColumn fx:id="colEstado"
+                                 text="Estado"
+                                 prefWidth="120"/>
                 </columns>
             </TableView>
 

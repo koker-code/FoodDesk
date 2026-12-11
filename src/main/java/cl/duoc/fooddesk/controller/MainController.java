@@ -68,6 +68,7 @@ public class MainController {
     @FXML private TableColumn<Object, String> colDescripcion;
     @FXML private TableColumn<Object, String> colTelefono;
     @FXML private TableColumn<Object, String> colPrecio;
+    @FXML private TableColumn<Object, String> colEstado;
 
     @FXML private Label lblMensaje;
 
@@ -134,6 +135,9 @@ public class MainController {
 
         colPrecio.setCellValueFactory(c ->
                 new SimpleStringProperty(obtenerColumna(c.getValue(), 4)));
+
+        colEstado.setCellValueFactory(c ->
+                new SimpleStringProperty(obtenerColumna(c.getValue(), 5)));
 
         tabla.setPlaceholder(new Label("No hay registros para mostrar."));
 
@@ -678,6 +682,7 @@ public class MainController {
             colDescripcion.setVisible(true);
             colTelefono.setVisible(true);
             colPrecio.setVisible(false);
+            colEstado.setVisible(false);
 
         } else if ("Productos".equals(modulo)) {
 
@@ -692,6 +697,7 @@ public class MainController {
             colDescripcion.setVisible(true);
             colTelefono.setVisible(false);
             colPrecio.setVisible(true);
+            colEstado.setVisible(false);
 
         } else if ("Pedidos".equals(modulo)) {
 
@@ -700,12 +706,14 @@ public class MainController {
             colDescripcion.setText("Cliente");
             colTelefono.setText("Tipo");
             colPrecio.setText("Total");
+            colEstado.setText("Estado");
 
             colId.setVisible(true);
             colNombre.setVisible(true);
             colDescripcion.setVisible(true);
             colTelefono.setVisible(true);
             colPrecio.setVisible(true);
+            colEstado.setVisible(true);
         }
     }
 
@@ -783,6 +791,8 @@ public class MainController {
                     if (pedido instanceof Calculable calculable) {
                         return formatearPrecio(calculable.calcularTotal());
                     }
+                case 5:
+                    return pedido.getEstado();
             }
         }
 
