@@ -1,12 +1,7 @@
 package cl.duoc.fooddesk.controller;
 
-import cl.duoc.fooddesk.dao.ClienteDAO;
-import cl.duoc.fooddesk.dao.ClienteDAOImpl;
-import cl.duoc.fooddesk.dao.ProductoDAO;
-import cl.duoc.fooddesk.dao.ProductoDAOImpl;
-import cl.duoc.fooddesk.dao.PedidoDAO;
-import cl.duoc.fooddesk.dao.PedidoDAOImpl;
 import cl.duoc.fooddesk.dao.PersistenciaException;
+import cl.duoc.fooddesk.repository.FoodDeskRepository;
 
 import cl.duoc.fooddesk.model.Cliente;
 import cl.duoc.fooddesk.model.Producto;
@@ -35,9 +30,7 @@ import java.util.Locale;
 
 public class MainController {
 
-    private final ClienteDAO clienteDAO = new ClienteDAOImpl();
-    private final ProductoDAO productoDAO = new ProductoDAOImpl();
-    private final PedidoDAO pedidoDAO = new PedidoDAOImpl();
+    private final FoodDeskRepository repository = new FoodDeskRepository();
 
     @FXML private ComboBox<String> cbModulo;
 
@@ -175,7 +168,7 @@ public class MainController {
         if (esCliente) {
             txtRut.setPromptText("RUT del cliente");
         } else {
-            txtRut.setPromptText("No requerido para este módulo");
+            txtRut.setPromptText("No requerido para este modulo");
         }
 
         if (esProducto) {
@@ -202,9 +195,7 @@ public class MainController {
     private void onGuardar() {
 
         try {
-
             if (cbModulo.getValue().equals("Clientes")) {
-
                 Cliente cliente = new Cliente(
                         txtRut.getText(),
                         txtNombre.getText(),
@@ -213,10 +204,10 @@ public class MainController {
                 );
 
                 if (enEdicion == null) {
-                    clienteDAO.insertar(cliente);
+                    repository.insertarCliente(cliente);
                     mostrarMensaje("Cliente registrado correctamente.");
                 } else {
-                    clienteDAO.actualizar(cliente);
+                    repository.actualizarCliente(cliente);
                     mostrarMensaje("Cliente actualizado correctamente.");
                 }
 
@@ -241,10 +232,10 @@ public class MainController {
                 );
 
                 if (enEdicion == null) {
-                    productoDAO.insertar(producto);
+                    repository.insertarProducto(producto);
                     mostrarMensaje("Producto registrado correctamente.");
                 } else {
-                    productoDAO.actualizar(producto);
+                    repository.actualizarProducto(producto);
                     mostrarMensaje("Producto actualizado correctamente.");
                 }
 
@@ -257,7 +248,7 @@ public class MainController {
             cargarTabla();
 
         } catch (NumberFormatException e) {
-            mostrarMensaje("Revisa los valores numéricos ingresados.");
+            mostrarMensaje("Revisa los valores numericos ingresados.");
         } catch (DateTimeParseException e) {
             mostrarMensaje("La hora debe tener el formato HH:mm.");
         } catch (IllegalArgumentException e) {
@@ -354,13 +345,13 @@ public class MainController {
 
         if (enEdicion == null) {
 
-            pedidoDAO.insertar(pedido);
+            repository.insertarPedido(pedido);
             mostrarMensaje("Pedido registrado: " + pedido.getCodigo());
 
         } else {
 
             pedido.setId(((Pedido) enEdicion).getId());
-            pedidoDAO.actualizar(pedido);
+            repository.actualizarPedido(pedido);
             mostrarMensaje("Pedido actualizado correctamente.");
         }
     }
@@ -386,16 +377,14 @@ public class MainController {
 
             productosPedido.add(producto);
             cantidadesPedido.add(cantidad);
-
             actualizarListaProductos();
             actualizarTotalPedido();
-
             txtCantidad.clear();
 
             mostrarMensaje("Producto agregado al pedido.");
 
         } catch (NumberFormatException e) {
-            mostrarMensaje("Ingresa una cantidad válida.");
+            mostrarMensaje("Ingresa una cantidad valida.");
         }
     }
 
@@ -403,7 +392,6 @@ public class MainController {
     private void onQuitarProducto() {
 
         int indice = listaProductosPedido.getSelectionModel().getSelectedIndex();
-
         if (indice < 0) {
             mostrarMensaje("Selecciona un producto de la lista.");
             return;
@@ -411,7 +399,6 @@ public class MainController {
 
         productosPedido.remove(indice);
         cantidadesPedido.remove(indice);
-
         actualizarListaProductos();
         actualizarTotalPedido();
 
@@ -423,10 +410,8 @@ public class MainController {
         listaProductosPedido.getItems().clear();
 
         for (int i = 0; i < productosPedido.size(); i++) {
-
             Producto producto = productosPedido.get(i);
             int cantidad = cantidadesPedido.get(i);
-
             listaProductosPedido.getItems().add(
                     producto.getNombre() + " x " + cantidad
             );
@@ -436,9 +421,7 @@ public class MainController {
     private void actualizarTotalPedido() {
 
         double subtotal = 0;
-
         for (int i = 0; i < productosPedido.size(); i++) {
-
             subtotal += productosPedido.get(i).getPrecio()
                     * cantidadesPedido.get(i);
         }
@@ -446,13 +429,10 @@ public class MainController {
         double total = subtotal;
 
         if ("Retiro".equals(cbTipoPedido.getValue())) {
-
             total = subtotal * 0.95;
-
         } else if ("Despacho".equals(cbTipoPedido.getValue())) {
 
             try {
-
                 double distancia = Double.parseDouble(
                         txtDistancia.getText().trim().replace(",", ".")
                 );
@@ -506,13 +486,12 @@ public class MainController {
 
     private void cargarOpcionesPedido() throws PersistenciaException {
 
-        clientesDisponibles = clienteDAO.obtenerTodos();
-        productosDisponibles = productoDAO.obtenerTodos();
+        clientesDisponibles = repository.obtenerClientes();
+        productosDisponibles = repository.obtenerProductos();
 
         ArrayList<String> clientes = new ArrayList<>();
 
         for (Cliente cliente : clientesDisponibles) {
-
             clientes.add(
                     cliente.getRut() + " - " + cliente.getNombreCompleto()
             );
@@ -521,7 +500,6 @@ public class MainController {
         cbClientePedido.setItems(
                 FXCollections.observableArrayList(clientes)
         );
-
         ArrayList<String> productos = new ArrayList<>();
 
         for (Producto producto : productosDisponibles) {
@@ -540,7 +518,6 @@ public class MainController {
     private void onEditar() {
 
         Object seleccionado = tabla.getSelectionModel().getSelectedItem();
-
         if (seleccionado == null) {
             mostrarMensaje("Selecciona un registro de la tabla.");
             return;
@@ -549,16 +526,13 @@ public class MainController {
         enEdicion = seleccionado;
 
         if (seleccionado instanceof Cliente cliente) {
-
             txtRut.setText(cliente.getRut());
             txtNombre.setText(cliente.getNombreCompleto());
             txtTelefono.setText(cliente.getTelefono());
             txtCorreo.setText(cliente.getCorreo());
-
             mostrarMensaje("Editando cliente.");
 
         } else if (seleccionado instanceof Producto producto) {
-
             txtNombre.setText(producto.getNombre());
             txtDescripcion.setText(producto.getDescripcion());
             txtPrecio.setText(String.valueOf(producto.getPrecio()));
@@ -566,9 +540,7 @@ public class MainController {
             mostrarMensaje("Editando producto.");
 
         } else if (seleccionado instanceof Pedido pedido) {
-
             try {
-
                 cargarOpcionesPedido();
 
                 cbTipoPedido.setValue(
@@ -586,7 +558,6 @@ public class MainController {
                 cantidadesPedido.clear();
 
                 for (int i = 0; i < pedido.getProductos().size(); i++) {
-
                     productosPedido.add(pedido.getProductos().get(i));
                     cantidadesPedido.add(pedido.getCantidades().get(i));
                 }
@@ -594,26 +565,21 @@ public class MainController {
                 actualizarListaProductos();
 
                 if (pedido instanceof PedidoRetiro retiro) {
-
                     txtHoraRetiro.setText(
                             retiro.getHoraRetiro().toLocalTime().toString()
                     );
-
                     txtNombreRetira.setText(
                             retiro.getNombrePersonaRetira()
                     );
 
                 } else if (pedido instanceof PedidoDespacho despacho) {
-
                     txtDireccion.setText(despacho.getDireccion());
-
                     txtDistancia.setText(
                             String.valueOf(despacho.getDistanciaKm())
                     );
                 }
 
                 actualizarTotalPedido();
-
                 mostrarMensaje("Editando pedido " + pedido.getCodigo());
 
             } catch (PersistenciaException e) {
@@ -626,7 +592,7 @@ public class MainController {
     private void onCancelar() {
 
         limpiarFormulario();
-        mostrarMensaje("Edición cancelada.");
+        mostrarMensaje("Edicion cancelada.");
     }
 
     @FXML
@@ -640,23 +606,18 @@ public class MainController {
         }
 
         try {
-
             if (seleccionado instanceof Cliente cliente) {
-
-                clienteDAO.eliminar(cliente.getRut());
+                repository.eliminarCliente(cliente.getRut());
                 mostrarMensaje("Cliente eliminado correctamente.");
 
             } else if (seleccionado instanceof Producto producto) {
-
-                productoDAO.eliminar(producto.getId());
+                repository.eliminarProducto(producto.getId());
                 mostrarMensaje("Producto eliminado correctamente.");
 
             } else if (seleccionado instanceof Pedido pedido) {
-
-                pedidoDAO.eliminar(pedido.getId());
+                repository.eliminarPedido(pedido.getId());
                 mostrarMensaje("Pedido eliminado correctamente.");
             }
-
             limpiarFormulario();
             cargarTabla();
 
@@ -670,13 +631,11 @@ public class MainController {
         String modulo = cbModulo.getValue();
 
         if ("Clientes".equals(modulo)) {
-
             colId.setText("RUT");
             colNombre.setText("Nombre");
             colDescripcion.setText("Correo");
-            colTelefono.setText("Teléfono");
+            colTelefono.setText("Telefono");
             colPrecio.setText("Precio");
-
             colId.setVisible(true);
             colNombre.setVisible(true);
             colDescripcion.setVisible(true);
@@ -685,13 +644,11 @@ public class MainController {
             colEstado.setVisible(false);
 
         } else if ("Productos".equals(modulo)) {
-
             colId.setText("ID");
             colNombre.setText("Nombre");
-            colDescripcion.setText("Descripción");
-            colTelefono.setText("Teléfono");
+            colDescripcion.setText("Descripcion");
+            colTelefono.setText("Telefono");
             colPrecio.setText("Precio");
-
             colId.setVisible(true);
             colNombre.setVisible(true);
             colDescripcion.setVisible(true);
@@ -702,12 +659,11 @@ public class MainController {
         } else if ("Pedidos".equals(modulo)) {
 
             colId.setText("ID");
-            colNombre.setText("Código");
+            colNombre.setText("Codigo");
             colDescripcion.setText("Cliente");
             colTelefono.setText("Tipo");
             colPrecio.setText("Total");
             colEstado.setText("Estado");
-
             colId.setVisible(true);
             colNombre.setVisible(true);
             colDescripcion.setVisible(true);
@@ -720,22 +676,17 @@ public class MainController {
     private void cargarTabla() {
 
         try {
-
             configurarColumnas();
-
             tabla.getItems().clear();
 
             if (cbModulo.getValue().equals("Clientes")) {
-
-                tabla.getItems().setAll(clienteDAO.obtenerTodos());
+                tabla.getItems().setAll(repository.obtenerClientes());
 
             } else if (cbModulo.getValue().equals("Productos")) {
-
-                tabla.getItems().setAll(productoDAO.obtenerTodos());
+                tabla.getItems().setAll(repository.obtenerProductos());
 
             } else if (cbModulo.getValue().equals("Pedidos")) {
-
-                tabla.getItems().setAll(pedidoDAO.obtenerTodos());
+                tabla.getItems().setAll(repository.obtenerPedidos());
                 cargarOpcionesPedido();
             }
 
@@ -747,7 +698,6 @@ public class MainController {
     private String obtenerColumna(Object dato, int columna) {
 
         if (dato instanceof Cliente cliente) {
-
             switch (columna) {
                 case 0:
                     return cliente.getRut();
@@ -762,7 +712,6 @@ public class MainController {
             }
 
         } else if (dato instanceof Producto producto) {
-
             switch (columna) {
                 case 0:
                     return String.valueOf(producto.getId());
@@ -777,7 +726,6 @@ public class MainController {
             }
 
         } else if (dato instanceof Pedido pedido) {
-
             switch (columna) {
                 case 0:
                     return String.valueOf(pedido.getId());
@@ -795,7 +743,6 @@ public class MainController {
                     return pedido.getEstado();
             }
         }
-
         return "";
     }
 
@@ -839,7 +786,6 @@ public class MainController {
 
         actualizarCampos();
     }
-
     private void mostrarMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
     }
