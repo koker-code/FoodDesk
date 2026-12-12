@@ -1,3 +1,4 @@
+
 package cl.duoc.fooddesk.controller;
 
 import cl.duoc.fooddesk.dao.PersistenciaException;
@@ -16,6 +17,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -32,7 +34,7 @@ public class MainController {
 
     private final FoodDeskRepository repository = new FoodDeskRepository();
 
-    @FXML private ComboBox<String> cbModulo;
+    @FXML private TabPane tabsModulo;
 
     @FXML private TextField txtRut;
     @FXML private TextField txtNombre;
@@ -76,12 +78,6 @@ public class MainController {
     @FXML
     private void initialize() {
 
-        cbModulo.setItems(FXCollections.observableArrayList(
-                "Clientes",
-                "Productos",
-                "Pedidos"
-        ));
-
         cbTipoPedido.setItems(FXCollections.observableArrayList(
                 "Retiro",
                 "Despacho"
@@ -94,9 +90,9 @@ public class MainController {
                 "Entregado"
         ));
 
-        cbModulo.setValue("Clientes");
+        tabsModulo.getSelectionModel().select(0);
 
-        cbModulo.valueProperty().addListener(
+        tabsModulo.getSelectionModel().selectedItemProperty().addListener(
                 (obs, anterior, actual) -> {
                     limpiarFormulario();
                     cargarTabla();
@@ -138,9 +134,18 @@ public class MainController {
         cargarTabla();
     }
 
+    private String obtenerModulo() {
+
+        if (tabsModulo.getSelectionModel().getSelectedItem() == null) {
+            return "Clientes";
+        }
+
+        return tabsModulo.getSelectionModel().getSelectedItem().getText();
+    }
+
     private void actualizarCampos() {
 
-        String modulo = cbModulo.getValue();
+        String modulo = obtenerModulo();
 
         boolean esCliente = "Clientes".equals(modulo);
         boolean esProducto = "Productos".equals(modulo);
@@ -180,7 +185,7 @@ public class MainController {
 
     private void actualizarCamposPedido() {
 
-        boolean esPedido = "Pedidos".equals(cbModulo.getValue());
+        boolean esPedido = "Pedidos".equals(obtenerModulo());
         boolean esRetiro = "Retiro".equals(cbTipoPedido.getValue());
         boolean esDespacho = "Despacho".equals(cbTipoPedido.getValue());
 
@@ -195,7 +200,8 @@ public class MainController {
     private void onGuardar() {
 
         try {
-            if (cbModulo.getValue().equals("Clientes")) {
+            if (obtenerModulo().equals("Clientes")) {
+
                 Cliente cliente = new Cliente(
                         txtRut.getText(),
                         txtNombre.getText(),
@@ -211,7 +217,7 @@ public class MainController {
                     mostrarMensaje("Cliente actualizado correctamente.");
                 }
 
-            } else if (cbModulo.getValue().equals("Productos")) {
+            } else if (obtenerModulo().equals("Productos")) {
 
                 double precio = Double.parseDouble(
                         txtPrecio.getText().trim().replace(",", ".")
@@ -239,7 +245,7 @@ public class MainController {
                     mostrarMensaje("Producto actualizado correctamente.");
                 }
 
-            } else if (cbModulo.getValue().equals("Pedidos")) {
+            } else if (obtenerModulo().equals("Pedidos")) {
 
                 guardarPedido();
             }
@@ -392,6 +398,7 @@ public class MainController {
     private void onQuitarProducto() {
 
         int indice = listaProductosPedido.getSelectionModel().getSelectedIndex();
+
         if (indice < 0) {
             mostrarMensaje("Selecciona un producto de la lista.");
             return;
@@ -412,6 +419,7 @@ public class MainController {
         for (int i = 0; i < productosPedido.size(); i++) {
             Producto producto = productosPedido.get(i);
             int cantidad = cantidadesPedido.get(i);
+
             listaProductosPedido.getItems().add(
                     producto.getNombre() + " x " + cantidad
             );
@@ -421,6 +429,7 @@ public class MainController {
     private void actualizarTotalPedido() {
 
         double subtotal = 0;
+
         for (int i = 0; i < productosPedido.size(); i++) {
             subtotal += productosPedido.get(i).getPrecio()
                     * cantidadesPedido.get(i);
@@ -430,6 +439,7 @@ public class MainController {
 
         if ("Retiro".equals(cbTipoPedido.getValue())) {
             total = subtotal * 0.95;
+
         } else if ("Despacho".equals(cbTipoPedido.getValue())) {
 
             try {
@@ -465,7 +475,6 @@ public class MainController {
 
         return null;
     }
-
     private Producto obtenerProductoSeleccionado() {
 
         String seleccionado = cbProductoPedido.getValue();
@@ -500,10 +509,10 @@ public class MainController {
         cbClientePedido.setItems(
                 FXCollections.observableArrayList(clientes)
         );
+
         ArrayList<String> productos = new ArrayList<>();
 
         for (Producto producto : productosDisponibles) {
-
             productos.add(
                     producto.getId() + " - " + producto.getNombre()
             );
@@ -518,6 +527,7 @@ public class MainController {
     private void onEditar() {
 
         Object seleccionado = tabla.getSelectionModel().getSelectedItem();
+
         if (seleccionado == null) {
             mostrarMensaje("Selecciona un registro de la tabla.");
             return;
@@ -526,13 +536,16 @@ public class MainController {
         enEdicion = seleccionado;
 
         if (seleccionado instanceof Cliente cliente) {
+
             txtRut.setText(cliente.getRut());
             txtNombre.setText(cliente.getNombreCompleto());
             txtTelefono.setText(cliente.getTelefono());
             txtCorreo.setText(cliente.getCorreo());
+
             mostrarMensaje("Editando cliente.");
 
         } else if (seleccionado instanceof Producto producto) {
+
             txtNombre.setText(producto.getNombre());
             txtDescripcion.setText(producto.getDescripcion());
             txtPrecio.setText(String.valueOf(producto.getPrecio()));
@@ -540,6 +553,7 @@ public class MainController {
             mostrarMensaje("Editando producto.");
 
         } else if (seleccionado instanceof Pedido pedido) {
+
             try {
                 cargarOpcionesPedido();
 
@@ -568,12 +582,14 @@ public class MainController {
                     txtHoraRetiro.setText(
                             retiro.getHoraRetiro().toLocalTime().toString()
                     );
+
                     txtNombreRetira.setText(
                             retiro.getNombrePersonaRetira()
                     );
-
                 } else if (pedido instanceof PedidoDespacho despacho) {
+
                     txtDireccion.setText(despacho.getDireccion());
+
                     txtDistancia.setText(
                             String.valueOf(despacho.getDistanciaKm())
                     );
@@ -611,13 +627,16 @@ public class MainController {
                 mostrarMensaje("Cliente eliminado correctamente.");
 
             } else if (seleccionado instanceof Producto producto) {
+
                 repository.eliminarProducto(producto.getId());
                 mostrarMensaje("Producto eliminado correctamente.");
 
             } else if (seleccionado instanceof Pedido pedido) {
+
                 repository.eliminarPedido(pedido.getId());
                 mostrarMensaje("Pedido eliminado correctamente.");
             }
+
             limpiarFormulario();
             cargarTabla();
 
@@ -628,14 +647,16 @@ public class MainController {
 
     private void configurarColumnas() {
 
-        String modulo = cbModulo.getValue();
+        String modulo = obtenerModulo();
 
         if ("Clientes".equals(modulo)) {
+
             colId.setText("RUT");
             colNombre.setText("Nombre");
             colDescripcion.setText("Correo");
             colTelefono.setText("Telefono");
             colPrecio.setText("Precio");
+
             colId.setVisible(true);
             colNombre.setVisible(true);
             colDescripcion.setVisible(true);
@@ -644,11 +665,13 @@ public class MainController {
             colEstado.setVisible(false);
 
         } else if ("Productos".equals(modulo)) {
+
             colId.setText("ID");
             colNombre.setText("Nombre");
             colDescripcion.setText("Descripcion");
             colTelefono.setText("Telefono");
             colPrecio.setText("Precio");
+
             colId.setVisible(true);
             colNombre.setVisible(true);
             colDescripcion.setVisible(true);
@@ -664,6 +687,7 @@ public class MainController {
             colTelefono.setText("Tipo");
             colPrecio.setText("Total");
             colEstado.setText("Estado");
+
             colId.setVisible(true);
             colNombre.setVisible(true);
             colDescripcion.setVisible(true);
@@ -679,13 +703,15 @@ public class MainController {
             configurarColumnas();
             tabla.getItems().clear();
 
-            if (cbModulo.getValue().equals("Clientes")) {
+            if (obtenerModulo().equals("Clientes")) {
+
                 tabla.getItems().setAll(repository.obtenerClientes());
 
-            } else if (cbModulo.getValue().equals("Productos")) {
+            } else if (obtenerModulo().equals("Productos")) {
                 tabla.getItems().setAll(repository.obtenerProductos());
 
-            } else if (cbModulo.getValue().equals("Pedidos")) {
+            } else if (obtenerModulo().equals("Pedidos")) {
+
                 tabla.getItems().setAll(repository.obtenerPedidos());
                 cargarOpcionesPedido();
             }
@@ -712,6 +738,7 @@ public class MainController {
             }
 
         } else if (dato instanceof Producto producto) {
+
             switch (columna) {
                 case 0:
                     return String.valueOf(producto.getId());
@@ -726,6 +753,7 @@ public class MainController {
             }
 
         } else if (dato instanceof Pedido pedido) {
+
             switch (columna) {
                 case 0:
                     return String.valueOf(pedido.getId());
@@ -743,6 +771,7 @@ public class MainController {
                     return pedido.getEstado();
             }
         }
+
         return "";
     }
 
@@ -779,13 +808,12 @@ public class MainController {
 
         productosPedido.clear();
         cantidadesPedido.clear();
-
         listaProductosPedido.getItems().clear();
-
         lblTotalPedido.setText("Total: $0");
 
         actualizarCampos();
     }
+
     private void mostrarMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
     }

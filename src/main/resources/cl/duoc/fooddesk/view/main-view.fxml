@@ -7,6 +7,8 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -49,14 +51,18 @@
                             <ColumnConstraints hgrow="ALWAYS"/>
                         </columnConstraints>
 
-                        <Label text="Módulo"
-                               GridPane.rowIndex="0"
-                               GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="cbModulo"
-                                  promptText="Seleccione"
-                                  maxWidth="Infinity"
-                                  GridPane.rowIndex="0"
-                                  GridPane.columnIndex="1"/>
+                        <TabPane fx:id="tabsModulo"
+                                 tabClosingPolicy="UNAVAILABLE"
+                                 prefHeight="80"
+                                 GridPane.rowIndex="0"
+                                 GridPane.columnIndex="0"
+                                 GridPane.columnSpan="2">
+                            <tabs>
+                                <Tab text="Clientes"/>
+                                <Tab text="Productos"/>
+                                <Tab text="Pedidos"/>
+                            </tabs>
+                        </TabPane>
 
                         <Label text="RUT"
                                GridPane.rowIndex="1"
@@ -65,7 +71,6 @@
                                    promptText="RUT del cliente"
                                    GridPane.rowIndex="1"
                                    GridPane.columnIndex="1"/>
-
                         <Label text="Nombre"
                                GridPane.rowIndex="2"
                                GridPane.columnIndex="0"/>
@@ -73,7 +78,6 @@
                                    promptText="Nombre"
                                    GridPane.rowIndex="2"
                                    GridPane.columnIndex="1"/>
-
                         <Label text="Teléfono"
                                GridPane.rowIndex="3"
                                GridPane.columnIndex="0"/>
@@ -168,7 +172,6 @@
                            style="-fx-font-weight: bold;"/>
 
                     <Separator/>
-
                     <Label text="Datos de retiro"
                            style="-fx-font-weight: bold;"/>
 
@@ -209,8 +212,6 @@
                 </VBox>
             </content>
         </ScrollPane>
-
-        <!-- Tabla -->
         <VBox spacing="8" HBox.hgrow="ALWAYS">
 
             <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
@@ -235,7 +236,6 @@
                                  prefWidth="120"/>
                 </columns>
             </TableView>
-
             <HBox spacing="8">
                 <Button fx:id="btnEditar"
                         text="Editar"
@@ -247,7 +247,6 @@
         </VBox>
 
     </HBox>
-
     <Label fx:id="lblMensaje"
            maxWidth="Infinity"
            minHeight="34"
